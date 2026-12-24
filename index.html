@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>סידור שבועי מבצענים</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-light: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --shift1-bg: rgba(56, 189, 248, 0.12);
+      --shift1-border: rgba(56, 189, 248, 0.5);
+      --shift1-text: #7dd3fc;
+      --shift2-bg: rgba(245, 158, 11, 0.12);
+      --shift2-border: rgba(245, 158, 11, 0.5);
+      --shift2-text: #fcd34d;
+      --closing-bg: rgba(239, 68, 68, 0.16);
+      --closing-border: rgba(248, 113, 113, 0.72);
+      --closing-text: #fca5a5;
+      --danger: #ef4444;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 14px;
+    }
+
+    .app {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    header h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid var(--card-light);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    .week-bar {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .week-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .days-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .day-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: opacity 0.2s;
+    }
+
+    .day-card.past {
+      opacity: 0.8;
+      border-color: rgba(148, 163, 184, 0.22);
+      background: #172032;
+    }
+
+    .day-card.today {
+      border-color: rgba(56, 189, 248, 0.65);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+
+    .day-card.closing-day {
+      border-color: rgba(248, 113, 113, 0.45);
+    }
+
+    .day-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      padding-bottom: 8px;
+    }
+
+    .day-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .day-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    .status-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .status-pill.locked {
+      background: rgba(148, 163, 184, 0.18);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+
+    .status-pill.today-pill {
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    .status-pill.holiday-pill {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.55);
+    }
+
+    .day-badge {
+      font-size: 0.75rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .shifts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .shifts-grid.has-closing {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    @media (max-width: 680px) {
+      .shifts-grid,
+      .shifts-grid.has-closing {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .shift-box {
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border: 1px solid transparent;
+      min-width: 0;
+    }
+
+    .shift-box.s1 {
+      background: var(--shift1-bg);
+      border-color: var(--shift1-border);
+    }
+
+    .shift-box.s2 {
+      background: var(--shift2-bg);
+      border-color: var(--shift2-border);
+    }
+
+    .shift-box.closing {
+      background: var(--closing-bg);
+      border-color: var(--closing-border);
+    }
+
+    .day-card.past .shift-box {
+      border-style: dashed;
+      border-color: rgba(148, 163, 184, 0.28);
+    }
+
+    .shift-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+      gap: 6px;
+    }
+
+    .shift-box.s1 .shift-label { color: var(--shift1-text); }
+    .shift-box.s2 .shift-label { color: var(--shift2-text); }
+    .shift-box.closing .shift-label { color: var(--closing-text); }
+
+    .selected-tags {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 6px;
+      min-height: 40px;
+      align-items: center;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border-radius: 12px;
+      padding: 7px 10px 7px 8px;
+      font-size: 0.94rem;
+      font-weight: 800;
+      white-space: nowrap;
+      flex: 0 1 auto;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .shift-box.s1 .tag {
+      background: #0284c7;
+      color: #ffffff;
+      border: 1px solid #7dd3fc;
+    }
+
+    .shift-box.s2 .tag {
+      background: #d97706;
+      color: #ffffff;
+      border: 1px solid #fcd34d;
+    }
+
+    .shift-box.closing .tag {
+      background: #dc2626;
+      color: #ffffff;
+      border: 1px solid #fca5a5;
+    }
+
+    .tag.readonly {
+      padding: 7px 12px;
+      opacity: 0.92;
+    }
+
+    .tag-remove {
+      background: rgba(15, 23, 42, 0.28);
+      border: none;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .tag-remove:hover {
+      background: #7f1d1d;
+    }
+
+    .empty-hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .add-select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--card-light);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .add-select:focus {
+      border-color: var(--accent);
+    }
+
+    .add-select:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .locked-note {
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 20;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 430px;
+      background: var(--card);
+      border: 1px solid var(--card-light);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .modal h2 {
+      font-size: 1.15rem;
+    }
+
+    .modal-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .emp-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .emp-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--card-light);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.92rem;
+    }
+
+    .emp-del {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    .add-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .add-row input {
+      flex: 1;
+      min-width: 120px;
+      background: var(--bg);
+      border: 1px solid var(--card-light);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(70px);
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid var(--accent);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      opacity: 0;
+      transition: all 0.22s ease;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>סידור שבועי מבצענים</h1>
+      <div class="header-actions">
+        <button class="btn" id="holidayModalBtn">ערבי חג</button>
+        <button class="btn" id="empModalBtn">עובדים</button>
+        <button class="btn btn-accent" id="clearWeekBtn">נקה עתיד</button>
+      </div>
+    </header>
+
+    <div class="week-bar">
+      <button class="btn" id="prevWeekBtn" title="שבוע קודם">&rarr;</button>
+      <div class="week-title" id="weekTitle">20 בדצמ׳ – 25 בדצמ׳</div>
+      <button class="btn" id="nextWeekBtn" title="שבוע הבא">&larr;</button>
+    </div>
+
+    <div class="days-list" id="daysList"></div>
+  </div>
+
+  <!-- Modal עובדים -->
+  <div class="modal-backdrop" id="empModal">
+    <div class="modal">
+      <h2>רשימת עובדים</h2>
+      <div class="emp-list" id="empList"></div>
+      <div class="add-row">
+        <input type="text" id="newEmpInput" placeholder="שם חדש..." />
+        <button class="btn btn-accent" id="addEmpBtn">הוסף</button>
+      </div>
+      <button class="btn" id="closeEmpModal" style="width:100%;">סגור</button>
+    </div>
+  </div>
+
+  <!-- Modal ערבי חג -->
+  <div class="modal-backdrop" id="holidayModal">
+    <div class="modal">
+      <h2>ערבי חג של ישראל</h2>
+      <p class="modal-sub">
+        כל ערב חג מסומן בדוח, והיום שלפניו מקבל אוטומטית משמרת <strong>ערב סגירה</strong> באדום (בדיוק כמו יום חמישי). אפשר להוסיף או להסיר תאריכים.
+      </p>
+      <div class="emp-list" id="holidayList"></div>
+      <div class="add-row">
+        <input type="date" id="newHolidayDate" />
+        <input type="text" id="newHolidayName" placeholder="שם החג (למשל: ערב פסח)" />
+        <button class="btn btn-accent" id="addHolidayBtn">הוסף</button>
+      </div>
+      <button class="btn" id="closeHolidayModal" style="width:100%;">סגור</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">בוצע</div>
+
+  <script>
+    const DAYS_HE = ['יום ראשון', 'יום שני', 'יום שלישי', 'יום רביעי', 'יום חמישי', 'יום שישי'];
+    const MONTHS_HE = ['ינו׳', 'פבר׳', 'מרץ', 'אפר׳', 'מאי', 'יוני', 'יולי', 'אוג׳', 'ספט׳', 'אוק׳', 'נוב׳', 'דצמ׳'];
+
+    const STORAGE_KEY_EMPS = 'shift_demo_emps_he_v5';
+    const STORAGE_KEY_DATA = 'shift_demo_data_he_v5';
+    const STORAGE_KEY_HOLIDAYS = 'shift_demo_holidays_he_v5';
+
+    const DEFAULT_HOLIDAY_EVES = {
+      '2027-04-21': 'ערב פסח',
+      '2027-04-27': 'ערב שביעי של פסח',
+      '2027-06-10': 'ערב שבועות',
+      '2027-10-01': 'ערב ראש השנה',
+      '2027-10-10': 'ערב יום כיפור',
+      '2027-10-15': 'ערב סוכות',
+      '2027-10-22': 'ערב שמחת תורה'
+    };
+
+    let employees = ['אלכס', 'דוד', 'רונן', 'מיכאל', 'סרגיי', 'איליה', 'דימיטרי'];
+    let schedule = {};
+    let holidayEves = { ...DEFAULT_HOLIDAY_EVES };
+
+    function getStartOfToday() {
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    function getSundayOf(date) {
+      const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      const day = d.getDay();
+      d.setDate(d.getDate() - day);
+      return d;
+    }
+
+    let currentSunday = getSundayOf(getStartOfToday());
+
+    try {
+      const savedEmps = localStorage.getItem(STORAGE_KEY_EMPS);
+      if (savedEmps) employees = JSON.parse(savedEmps);
+      const savedData = localStorage.getItem(STORAGE_KEY_DATA);
+      if (savedData) schedule = JSON.parse(savedData);
+      const savedHolidays = localStorage.getItem(STORAGE_KEY_HOLIDAYS);
+      if (savedHolidays) holidayEves = JSON.parse(savedHolidays);
+    } catch (e) {}
+
+    function fmtDateKey(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseDateKey(key) {
+      const [y, m, d] = key.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function isPastDate(d) {
+      return d.getTime() < getStartOfToday().getTime();
+    }
+
+    function isTodayDate(d) {
+      return d.getTime() === getStartOfToday().getTime();
+    }
+
+    function getWeekDates(sunday) {
+      const arr = [];
+      for (let i = 0; i < 6; i++) {
+        const d = new Date(sunday);
+        d.setDate(sunday.getDate() + i);
+        arr.push(d);
+      }
+      return arr;
+    }
+
+    function getHolidayEveForDate(d) {
+      const key = fmtDateKey(d);
+      return holidayEves[key] || null;
+    }
+
+    function getDayBeforeHolidayEve(d) {
+      const nextDay = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+      const nextKey = fmtDateKey(nextDay);
+      return holidayEves[nextKey] || null;
+    }
+
+    function hasClosingShift(d) {
+      const isThursday = d.getDay() === 4;
+      const isDayBeforeHoliday = Boolean(getDayBeforeHolidayEve(d));
+      return isThursday || isDayBeforeHoliday;
+    }
+
+    function getDayData(dateKey) {
+      if (!schedule[dateKey]) {
+        schedule[dateKey] = { s1: [], s2: [], closing: [] };
+      }
+      if (!Array.isArray(schedule[dateKey].closing)) {
+        schedule[dateKey].closing = [];
+      }
+      return schedule[dateKey];
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 1800);
+    }
+
+    function saveAll() {
+      try {
+        localStorage.setItem(STORAGE_KEY_EMPS, JSON.stringify(employees));
+        localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(schedule));
+        localStorage.setItem(STORAGE_KEY_HOLIDAYS, JSON.stringify(holidayEves));
+      } catch (e) {}
+    }
+
+    function createShiftBox(dateKey, shiftKey, titleText, dayData, locked, maxCount = null) {
+      const box = document.createElement('div');
+      box.className = `shift-box ${shiftKey}`;
+
+      const assigned = dayData[shiftKey] || [];
+      const usedSet = new Set([
+        ...(dayData.s1 || []),
+        ...(dayData.s2 || []),
+        ...(dayData.closing || [])
+      ]);
+      const available = employees.filter(name => !usedSet.has(name));
+
+      const label = document.createElement('div');
+      label.className = 'shift-label';
+      const countText = maxCount ? `${assigned.length}/${maxCount}` : `${assigned.length} עובדים`;
+      label.innerHTML = `<span>${titleText}</span><span>${countText}</span>`;
+      box.appendChild(label);
+
+      const tagsWrap = document.createElement('div');
+      tagsWrap.className = 'selected-tags';
+
+      if (assigned.length === 0) {
+        const hint = document.createElement('span');
+        hint.className = 'empty-hint';
+        hint.textContent = locked ? 'אין רישומים' : 'לא נבחר עובד';
+        tagsWrap.appendChild(hint);
+      } else {
+        assigned.forEach(name => {
+          const tag = document.createElement('span');
+          tag.className = locked ? 'tag readonly' : 'tag';
+          tag.textContent = name;
+
+          if (!locked) {
+            const rem = document.createElement('button');
+            rem.className = 'tag-remove';
+            rem.innerHTML = '&times;';
+            rem.title = 'הסר';
+            rem.addEventListener('click', () => {
+              dayData[shiftKey] = dayData[shiftKey].filter(n => n !== name);
+              saveAll();
+              render();
+            });
+            tag.appendChild(rem);
+          }
+
+          tagsWrap.appendChild(tag);
+        });
+      }
+      box.appendChild(tagsWrap);
+
+      if (locked) {
+        const note = document.createElement('div');
+        note.className = 'locked-note';
+        note.textContent = '🔒 לצפייה בלבד';
+        box.appendChild(note);
+      } else {
+        const reachedMax = maxCount !== null && assigned.length >= maxCount;
+        const select = document.createElement('select');
+        select.className = 'add-select';
+
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        if (reachedMax) {
+          placeholder.textContent = `מלא (מקסימום ${maxCount})`;
+        } else if (available.length > 0) {
+          placeholder.textContent = '+ בחר עובד...';
+        } else {
+          placeholder.textContent = 'כולם שובצו';
+        }
+        select.appendChild(placeholder);
+
+        if (!reachedMax) {
+          available.forEach(name => {
+            const opt = document.createElement('option');
+            opt.value = name;
+            opt.textContent = name;
+            select.appendChild(opt);
+          });
+        }
+
+        if (available.length === 0 || reachedMax) {
+          select.disabled = true;
+        }
+
+        select.addEventListener('change', (e) => {
+          const chosen = e.target.value;
+          if (!chosen) return;
+          ['s1', 's2', 'closing'].forEach(k => {
+            dayData[k] = (dayData[k] || []).filter(n => n !== chosen);
+          });
+          dayData[shiftKey].push(chosen);
+          saveAll();
+          render();
+        });
+
+        box.appendChild(select);
+      }
+
+      return box;
+    }
+
+    function render() {
+      const dates = getWeekDates(currentSunday);
+      const first = dates[0];
+      const last = dates[dates.length - 1];
+      document.getElementById('weekTitle').textContent =
+        `${first.getDate()} ${MONTHS_HE[first.getMonth()]} – ${last.getDate()} ${MONTHS_HE[last.getMonth()]} ${last.getFullYear()}`;
+
+      const list = document.getElementById('daysList');
+      list.innerHTML = '';
+
+      dates.forEach((d, idx) => {
+        const dateKey = fmtDateKey(d);
+        const dayData = getDayData(dateKey);
+        const past = isPastDate(d);
+        const today = isTodayDate(d);
+        const holidayEveName = getHolidayEveForDate(d);
+        const dayBeforeHolidayName = getDayBeforeHolidayEve(d);
+        const showClosing = hasClosingShift(d);
+
+        const card = document.createElement('div');
+        card.className =
+          'day-card' +
+          (past ? ' past' : '') +
+          (today ? ' today' : '') +
+          (showClosing ? ' closing-day' : '');
+
+        const totalAssigned =
+          (dayData.s1 || []).length +
+          (dayData.s2 || []).length +
+          (showClosing ? (dayData.closing || []).length : 0);
+
+        const header = document.createElement('div');
+        header.className = 'day-header';
+
+        let pillsHtml = '';
+        if (past) pillsHtml += '<span class="status-pill locked">🔒 עבר</span>';
+        else if (today) pillsHtml += '<span class="status-pill today-pill">היום</span>';
+
+        if (holidayEveName) {
+          pillsHtml += `<span class="status-pill holiday-pill">🎉 ${holidayEveName}</span>`;
+        } else if (dayBeforeHolidayName) {
+          pillsHtml += `<span class="status-pill holiday-pill">לפני ${dayBeforeHolidayName}</span>`;
+        }
+
+        header.innerHTML = `
+          <div class="day-title-wrap">
+            <span class="day-title">${DAYS_HE[idx]}, ${d.getDate()} ${MONTHS_HE[d.getMonth()]}</span>
+            ${pillsHtml}
+          </div>
+          <span class="day-badge">שובצו: ${totalAssigned} מתוך ${employees.length}</span>
+        `;
+        card.appendChild(header);
+
+        const grid = document.createElement('div');
+        grid.className = 'shifts-grid' + (showClosing ? ' has-closing' : '');
+        grid.appendChild(createShiftBox(dateKey, 's1', 'משמרת בוקר', dayData, past));
+        grid.appendChild(createShiftBox(dateKey, 's2', 'משמרת ערב', dayData, past));
+        if (showClosing) {
+          grid.appendChild(createShiftBox(dateKey, 'closing', 'ערב סגירה', dayData, past, 2));
+        }
+        card.appendChild(grid);
+
+        list.appendChild(card);
+      });
+    }
+
+    function renderEmpModal() {
+      const list = document.getElementById('empList');
+      list.innerHTML = '';
+      employees.forEach((emp, i) => {
+        const div = document.createElement('div');
+        div.className = 'emp-item';
+        div.innerHTML = `<span>${emp}</span><button class="emp-del" title="מחק">&times;</button>`;
+        div.querySelector('.emp-del').addEventListener('click', () => {
+          const removed = employees[i];
+          employees.splice(i, 1);
+          const todayTime = getStartOfToday().getTime();
+          Object.keys(schedule).forEach(dk => {
+            const dTime = parseDateKey(dk).getTime();
+            if (dTime >= todayTime) {
+              ['s1', 's2', 'closing'].forEach(k => {
+                schedule[dk][k] = (schedule[dk][k] || []).filter(n => n !== removed);
+              });
+            }
+          });
+          saveAll();
+          renderEmpModal();
+          render();
+          showToast('הוסר ממשמרות עתידיות (ההיסטוריה נשמרה)');
+        });
+        list.appendChild(div);
+      });
+    }
+
+    function renderHolidayModal() {
+      const list = document.getElementById('holidayList');
+      list.innerHTML = '';
+      const keys = Object.keys(holidayEves).sort();
+      if (!keys.length) {
+        list.innerHTML = '<div class="modal-sub">אין ערבי חג רשומים</div>';
+        return;
+      }
+      keys.forEach(key => {
+        const div = document.createElement('div');
+        div.className = 'emp-item';
+        div.innerHTML = `<span><strong>${key}</strong> — ${holidayEves[key]}</span><button class="emp-del" title="מחק">&times;</button>`;
+        div.querySelector('.emp-del').addEventListener('click', () => {
+          delete holidayEves[key];
+          saveAll();
+          renderHolidayModal();
+          render();
+        });
+        list.appendChild(div);
+      });
+    }
+
+    document.getElementById('prevWeekBtn').addEventListener('click', () => {
+      currentSunday.setDate(currentSunday.getDate() - 7);
+      render();
+    });
+
+    document.getElementById('nextWeekBtn').addEventListener('click', () => {
+      currentSunday.setDate(currentSunday.getDate() + 7);
+      render();
+    });
+
+    document.getElementById('clearWeekBtn').addEventListener('click', () => {
+      const editableDates = getWeekDates(currentSunday).filter(d => !isPastDate(d));
+      if (editableDates.length === 0) {
+        showToast('שבוע זה כבר בארכיון');
+        return;
+      }
+      if (!confirm('לנקות משמרות רק מהיום והלאה בשבוע זה? ימים שעברו יישארו ללא שינוי.')) return;
+      editableDates.forEach(d => {
+        delete schedule[fmtDateKey(d)];
+      });
+      saveAll();
+      render();
+      showToast('ימים עתידיים נוקו');
+    });
+
+    document.getElementById('empModalBtn').addEventListener('click', () => {
+      renderEmpModal();
+      document.getElementById('empModal').classList.add('open');
+    });
+
+    document.getElementById('closeEmpModal').addEventListener('click', () => {
+      document.getElementById('empModal').classList.remove('open');
+    });
+
+    document.getElementById('addEmpBtn').addEventListener('click', () => {
+      const input = document.getElementById('newEmpInput');
+      const name = input.value.trim();
+      if (!name) return;
+      if (!employees.includes(name)) {
+        employees.push(name);
+        saveAll();
+        renderEmpModal();
+        render();
+        showToast('העובד נוסף בהצלחה');
+      }
+      input.value = '';
+    });
+
+    document.getElementById('holidayModalBtn').addEventListener('click', () => {
+      renderHolidayModal();
+      document.getElementById('holidayModal').classList.add('open');
+    });
+
+    document.getElementById('closeHolidayModal').addEventListener('click', () => {
+      document.getElementById('holidayModal').classList.remove('open');
+    });
+
+    document.getElementById('addHolidayBtn').addEventListener('click', () => {
+      const dateInput = document.getElementById('newHolidayDate');
+      const nameInput = document.getElementById('newHolidayName');
+      const key = dateInput.value;
+      const name = nameInput.value.trim() || 'ערב חג';
+      if (!key) return;
+      holidayEves[key] = name;
+      saveAll();
+      renderHolidayModal();
+      render();
+      showToast('ערב חג נשמר');
+      nameInput.value = '';
+    });
+
+    render();
+  </script>
+</body>
+</html>
